@@ -15,6 +15,7 @@ const nextConfig = {
   },
 
   experimental: {
+    agentUpgrade: "security",
     optimizePackageImports: ["lucide-react"],
   },
   /* config options here */
