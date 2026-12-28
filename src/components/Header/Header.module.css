@@ -1,17 +1,44 @@
 /* --- ОСНОВНА СТРУКТУРА ХЕДЕРА --- */
 .header {
+  --header-height: 120px;
   position: sticky;
   top: 0;
   z-index: 50;
   background-color: white;
   width: 100%;
+  transition: top 0.28s ease;
   /*   box-shadow: var(--small-shadow); */
 
   border-bottom: 1px solid rgba(0, 0, 0, 0.08);
   box-shadow: var(--small-shadow);
 }
 
+.headerHidden {
+  top: calc(-1 * var(--header-height));
+}
+
+@media (min-width: 1201px) {
+  .navContainer::before {
+    position: fixed;
+    z-index: -1;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 69px;
+    background-color: #fff;
+    content: "";
+    pointer-events: none;
+    transition: top 0.28s ease;
+  }
+
+  .headerHidden .navContainer::before {
+    top: -69px;
+  }
+}
+
 .navContainer {
+  position: relative;
+  z-index: 3;
   width: 100%;
   max-width: var(--content-width);
   margin: 0 auto;
@@ -20,6 +47,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  background-color: #fff;
 }
 
 .leftSection {
@@ -53,7 +81,7 @@
   height: 40px;
   width: 40px; /* Замість aspect-ratio краще явно вказати width для надійності */
   padding: 0;
-  
+
   transition:
     background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1),
     color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
@@ -83,27 +111,6 @@
   transition-duration: 0.05s;
 }
 
-/* --- ДЕСКТОПНИЙ ДРОПДАУН --- */
-.dropdown {
-  position: relative;
-  display: inline-block;
-}
-
-.dropBtn {
-  height: clamp(60px, 8vw, 70px);
-  background-color: transparent;
-  color: var(--font-color);
-  padding: 0 clamp(8px, 1.5vw, 12px);
-  font-size: 1rem;
-  font-family: var(--regular-text-font);
-  border: none;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  transition: color 0.2s ease;
-}
-
 .navLink {
   display: flex;
   align-items: center;
@@ -115,128 +122,10 @@
   transition: color 0.2s ease;
 }
 
-.dropdownOpen .dropBtn {
-  color: var(--dark-accent-color);
-}
-
 @media (hover: hover) {
-  .dropBtn:hover,
   .navLink:hover {
     color: var(--dark-accent-color);
   }
-}
-
-.iconArrow,
-.regularArrows {
-  width: 16px;
-  height: 16px;
-  display: inline-block;
-  vertical-align: middle;
-  transform-origin: center;
-  transition: transform 0.2s ease;
-}
-
-.dropdownOpen .iconArrow {
-  transform: rotate(180deg);
-}
-
-/* Повноширинне меню каталогу */
-.dropdownContent {
-  position: fixed;
-  top: 70px;
-  left: 0;
-  display: grid;
-  width: 100vw;
-  height: 50vh;
-  max-height: calc(100vh - 70px);
-  background-color: white;
-  box-shadow: var(--big-shadow);
-  z-index: 100;
-  border: 1px solid var(--light-grey, #f1f3f5);
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(10px);
-  transition:
-    opacity 0.2s ease,
-    transform 0.2s ease,
-    visibility 0.2s;
-}
-
-.dropdownOpen .dropdownContent {
-  opacity: 1;
-  visibility: visible;
-  transform: translateY(0);
-}
-
-.categoryColumn {
-  min-width: 0;
-  height: 100%;
-  overflow-y: auto;
-  margin: 0;
-  padding: 16px 0;
-  border-right: 1px solid var(--light-grey, #f1f3f5);
-  list-style: none;
-}
-
-.categoryColumn:last-child {
-  border-right: 0;
-}
-
-.categoryBranch + .categoryBranch {
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--light-grey, #f1f3f5);
-}
-
-.categoryBranch > a {
-  font-weight: 700;
-  color: var(--dark-accent-color);
-}
-
-.categoryBranch ul {
-  margin: 0;
-  padding: 4px 0 0;
-  list-style: none;
-}
-
-.categoryBranch ul a {
-  padding-left: 36px;
-  font-size: 0.92rem;
-}
-
-.categoryColumn a {
-  color: var(--font-color);
-  padding: 12px 24px;
-  text-decoration: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 1rem;
-  transition:
-    background-color 0.2s ease,
-    color 0.2s ease;
-}
-
-.categoryColumn .activeLi > a,
-.activeLi > a {
-  background-color: var(--light-accent-color, #fff5f6);
-  color: var(--dark-accent-color);
-}
-
-@media (hover: hover) {
-  .categoryColumn a:hover {
-    background-color: var(--light-accent-color, #fff5f6);
-    color: var(--dark-accent-color);
-  }
-}
-
-.activeLi > a .regularArrows {
-  stroke: var(--dark-accent-color);
-}
-
-.columnHeading a {
-  font-weight: 700;
-  color: var(--dark-accent-color);
 }
 
 .menuBtn {
@@ -279,6 +168,10 @@
 }
 
 @media (max-width: 768px) {
+  .header {
+    --header-height: 61px;
+  }
+
   .navContainer {
     height: 60px;
     padding: 0 16px;
@@ -307,7 +200,6 @@
     justify-content: center;
   }
 
-  .dropdown,
   .navLink,
   .navigationIcons .likeIcon,
   .navigationIcons .userIcon {

@@ -16,7 +16,7 @@ export const getAllCategoriesFlat = unstable_cache(
 export const getHeaderCategories = unstable_cache(
   async () => {
     try {
-      return await prisma.category.findMany({
+      const categories = await prisma.category.findMany({
         where: {
           parentId: null,
           children: { some: {} },
@@ -33,6 +33,14 @@ export const getHeaderCategories = unstable_cache(
                   name: true,
                   slug: true,
                   _count: { select: { products: true } },
+                  children: {
+                    select: {
+                      id: true,
+                      name: true,
+                      slug: true,
+                      _count: { select: { products: true } },
+                    },
+                  },
                 },
               },
             },
@@ -40,12 +48,43 @@ export const getHeaderCategories = unstable_cache(
         },
         orderBy: { name: "asc" },
       });
+
+      const categoryIds = categories.flatMap((category) =>
+        category.children.map((child) => child.id),
+      );
+      const productTypes =
+        categoryIds.length > 0
+          ? await prisma.product.groupBy({
+              by: ["categoryId", "productTypeName"],
+              where: {
+                parentId: null,
+                categoryId: { in: categoryIds },
+              },
+              _count: { _all: true },
+              orderBy: [{ categoryId: "asc" }, { productTypeName: "asc" }],
+            })
+          : [];
+
+      const productTypesByCategory = new Map();
+      for (const { categoryId, productTypeName, _count } of productTypes) {
+        const types = productTypesByCategory.get(categoryId) ?? [];
+        types.push({ name: productTypeName, count: _count._all });
+        productTypesByCategory.set(categoryId, types);
+      }
+
+      return categories.map((category) => ({
+        ...category,
+        children: category.children.map((child) => ({
+          ...child,
+          productTypes: productTypesByCategory.get(child.id) ?? [],
+        })),
+      }));
     } catch (error) {
       console.error("Помилка завантаження категорій для хедера:", error);
       throw error;
     }
   },
-  ["categories-header"],
+  ["categories-header-v2"],
   { revalidate: ONE_HOUR, tags: ["categories"] },
 );
 

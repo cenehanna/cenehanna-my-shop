@@ -1,18 +1,11 @@
 "use client";
 
-import {
-  ChevronDown,
-  ChevronRight,
-  Heart,
-  Menu,
-  Search,
-  ShoppingCart,
-  User,
-} from "lucide-react";
+import { Heart, Menu, Search, ShoppingCart, User } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useCartUI } from "@/lib/CartUIContext";
+import CategoryNavigation from "./CategoryNavigation/CategoryNavigation";
 import styles from "./Header.module.css";
 import MobileBottomMenu from "./MobileBottomMenu/MobileBottomMenu";
 import MobileDrawerMenu from "./MobileDrawerMenu/MobileDrawerMenu";
@@ -26,29 +19,12 @@ export default function Header({ CATEGORIES }) {
 
   // Стани меню
   const [isOpen, setIsOpen] = useState(false);
-  const [isCatalogOpen, setIsCatalogOpen] = useState(false);
   const [expandedCategory, setExpandedCategory] = useState(null);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isHeaderVisible, setIsHeaderVisible] = useState(true);
 
   // Кошик — лише лічильник
   const [cartCount, setCartCount] = useState(0);
-
-  // Стан для контролю активних випадаючих пунктів каталогу
-  const [activeCatId, setActiveCatId] = useState(null);
-  const [hoveredCatId, setHoveredCatId] = useState(null);
-
-  const timeoutRef = useRef(null);
-  const activeCategory = CATEGORIES.find(
-    (category) => category.id === activeCatId,
-  );
-  const childColumnCount = Math.min(
-    3,
-    activeCategory?.children?.length ?? 0,
-  );
-  const childColumns = Array.from({ length: childColumnCount }, () => []);
-  activeCategory?.children?.forEach((child, index) => {
-    childColumns[index % childColumnCount].push(child);
-  });
 
   // --- Лічильник товарів у кошику ---
   useEffect(() => {
@@ -74,6 +50,7 @@ export default function Header({ CATEGORIES }) {
 
   // --- Скидання скролу при переході на головну ---
   useEffect(() => {
+    setIsHeaderVisible(true);
     if (pathname !== "/") return;
 
     const resetScroll = window.requestAnimationFrame(() => {
@@ -85,36 +62,39 @@ export default function Header({ CATEGORIES }) {
     return () => window.cancelAnimationFrame(resetScroll);
   }, [pathname]);
 
+  // --- Показ хедера залежно від напрямку прокрутки ---
+  useEffect(() => {
+    if (isOpen || isSearchOpen) {
+      setIsHeaderVisible(true);
+      return;
+    }
+
+    let lastScrollY = window.scrollY;
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+      const scrollDelta = currentScrollY - lastScrollY;
+
+      if (currentScrollY <= 0) {
+        setIsHeaderVisible(true);
+        lastScrollY = currentScrollY;
+        return;
+      }
+
+      if (Math.abs(scrollDelta) < 8) return;
+
+      setIsHeaderVisible(scrollDelta < 0 || currentScrollY < 80);
+      lastScrollY = currentScrollY;
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [isOpen, isSearchOpen]);
+
   // --- Закриття мобільного меню ---
   const closeMenu = useCallback(() => {
     setIsOpen(false);
     setExpandedCategory(null);
   }, []);
-
-  // --- Закриття каталогу ---
-  const closeCatalog = useCallback(() => {
-    setIsCatalogOpen(false);
-    setActiveCatId(null);
-    setHoveredCatId(null);
-  }, []);
-
-  // --- Каталог: hover ---
-  const handleMouseEnter = () => {
-    if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    setHoveredCatId(null);
-    setActiveCatId((current) =>
-      CATEGORIES.some((category) => category.id === current)
-        ? current
-        : (CATEGORIES[0]?.id ?? null),
-    );
-    setIsCatalogOpen(true);
-  };
-
-  const handleMouseLeave = () => {
-    timeoutRef.current = setTimeout(() => {
-      closeCatalog();
-    }, 200);
-  };
 
   // --- Мобільне меню: розгортання категорій ---
   const toggleCategory = (id) => {
@@ -141,7 +121,11 @@ export default function Header({ CATEGORIES }) {
         }}
       />
 
-      <header className={styles.header}>
+      <header
+        className={`${styles.header} ${
+          isHeaderVisible ? "" : styles.headerHidden
+        }`}
+      >
         <nav className={styles.navContainer} aria-label="Main navigation">
           {/* Ліва секція */}
           <div className={styles.leftSection}>
@@ -153,118 +137,6 @@ export default function Header({ CATEGORIES }) {
             >
               <Menu size={24} className={styles.mobileMenuIcon} />
             </button>
-
-            <div
-              className={`${styles.dropdown} ${
-                isCatalogOpen ? styles.dropdownOpen : ""
-              }`}
-              onMouseEnter={handleMouseEnter}
-              onMouseLeave={handleMouseLeave}
-            >
-              <button
-                type="button"
-                className={styles.dropBtn}
-                onClick={() => {
-                  if (isCatalogOpen) {
-                    closeCatalog();
-                  } else {
-                    handleMouseEnter();
-                  }
-                }}
-                onFocus={handleMouseEnter}
-              >
-                Catalog <ChevronDown className={styles.iconArrow} />
-              </button>
-
-              <div
-                className={styles.dropdownContent}
-                style={{
-                  gridTemplateColumns: activeCategory?.children?.length
-                    ? `minmax(200px, 1.2fr) repeat(${childColumnCount}, minmax(0, 1fr))`
-                    : "minmax(200px, 1fr)",
-                }}
-              >
-                <ul className={styles.categoryColumn} aria-label="Categories">
-                  <li
-                    className={
-                      pathname === "/catalog" && hoveredCatId === null
-                        ? styles.activeLi
-                        : ""
-                    }
-                    onMouseEnter={() => setHoveredCatId(null)}
-                  >
-                    <Link href="/catalog" onClick={closeCatalog}>
-                      <span>All Products</span>
-                    </Link>
-                  </li>
-                  {CATEGORIES.map((category) => (
-                    <li
-                      key={category.id}
-                      className={
-                        hoveredCatId === category.id ||
-                        (hoveredCatId === null &&
-                          (pathname === `/catalog/${category.slug}` ||
-                            pathname.startsWith(`/catalog/${category.slug}/`)))
-                          ? styles.activeLi
-                          : ""
-                      }
-                      onMouseEnter={() => {
-                        setActiveCatId(category.id);
-                        setHoveredCatId(category.id);
-                      }}
-                    >
-                      <Link
-                        href={`/catalog/${category.slug}`}
-                        onClick={closeCatalog}
-                      >
-                        <span>{category.name}</span>
-                        {category.children?.length > 0 && (
-                          <ChevronRight className={styles.regularArrows} />
-                        )}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-
-                {childColumns.map((column, columnIndex) => (
-                  <div
-                    key={`${activeCategory?.id}-column-${columnIndex}`}
-                    className={styles.categoryColumn}
-                    aria-label={`${activeCategory?.name} subcategories column ${columnIndex + 1}`}
-                  >
-                    {column.map((child) => (
-                      <section
-                        key={child.id}
-                        className={styles.categoryBranch}
-                      >
-                        <Link
-                          href={`/catalog/${activeCategory.slug}/${child.slug}`}
-                          onClick={closeCatalog}
-                        >
-                          {child.name}
-                        </Link>
-                        {child.children?.length > 0 && (
-                          <ul>
-                            {child.children.map((nested) => (
-                              <li key={nested.id}>
-                                <Link
-                                  href={`/catalog/${activeCategory.slug}/${child.slug}/${nested.slug}`}
-                                  onClick={closeCatalog}
-                                >
-                                  {nested.name}
-                                  {nested._count?.products !== undefined &&
-                                    ` (${nested._count.products})`}
-                                </Link>
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-                      </section>
-                    ))}
-                  </div>
-                ))}
-              </div>
-            </div>
 
             <Link href="/#faq" className={styles.navLink}>
               FAQ &amp; Shipping
@@ -316,9 +188,13 @@ export default function Header({ CATEGORIES }) {
 
           <MobileBottomMenu />
         </nav>
-      </header>
 
-      <SearchBar isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
+        <CategoryNavigation categories={CATEGORIES} />
+        <SearchBar
+          isOpen={isSearchOpen}
+          onClose={() => setIsSearchOpen(false)}
+        />
+      </header>
     </>
   );
 }

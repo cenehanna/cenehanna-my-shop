@@ -1,0 +1,151 @@
+.navigation {
+  position: relative;
+  z-index: 1;
+  background: #fff;
+  border-top: 1px solid var(--light-grey, #f1f3f5);
+}
+
+.buttons {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: clamp(4px, 1.4vw, 20px);
+  width: 100%;
+  max-width: var(--content-width);
+  height: 48px;
+  margin: 0 auto;
+  padding: 0 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.buttons::-webkit-scrollbar {
+  display: none;
+}
+
+.button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 0 clamp(8px, 1.2vw, 16px);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--font-color);
+  font-family: var(--regular-text-font);
+  font-size: 0.95rem;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.buttonActive {
+  border-bottom-color: var(--dark-accent-color);
+  color: var(--dark-accent-color);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--dark-accent-color);
+  outline-offset: -3px;
+}
+
+.menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 100;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  width: 100%;
+  height: 66vh;
+  max-height: calc(100vh - 122px);
+  padding: 0 clamp(12px, 3vw, 40px) 20px;
+  overflow-y: auto;
+  border: 1px solid var(--light-grey, #f1f3f5);
+  background: #fff;
+  box-shadow: var(--big-shadow);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(10px);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease,
+    visibility 0.2s;
+}
+
+.menuOpen {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.allProducts {
+  display: block;
+  margin-bottom: 22px;
+  color: var(--dark-accent-color);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.column {
+  min-width: 0;
+  margin: 0;
+  padding: 24px clamp(8px, 1.4vw, 20px);
+}
+
+.branch + .branch {
+  margin-top: 20px;
+}
+
+.branch > a {
+  display: inline-flex;
+  color: var(--dark-accent-color);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.branch ul {
+  display: grid;
+  gap: 7px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.branch ul a {
+  color: var(--font-color);
+  font-size: 0.95rem;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.branch ul .deepCategories {
+  margin: 6px 0 0 12px;
+  gap: 5px;
+}
+
+.branch ul .deepCategories a {
+  color: var(--light-font-color);
+  font-size: 0.88rem;
+}
+
+@media (hover: hover) {
+  .allProducts:hover,
+  .branch > a:hover,
+  .branch ul a:hover {
+    color: var(--button-hover-color);
+  }
+}
+
+@media (max-width: 768px) {
+  .navigation {
+    display: none;
+  }
+}

@@ -1,7 +1,7 @@
 .quickCategories {
   max-width: var(--content-width);
   width: 100%;
-  padding: 0 10px;
+  padding: 0;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -48,85 +48,42 @@
   }
 }
 
-.categoriesCards {
+.categoryGrid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 15px;
+  grid-template-columns: repeat(8, auto);
+  justify-content: space-between;
+  gap: 28px clamp(8px, 2vw, 24px);
   padding-top: 8px;
 }
 
-.card {
-  min-width: 0;
+.categoryPlaceholder {
+  width: clamp(56px, 5.5vw, 88px);
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  padding: 20px 28px;
-  border: var(--border);
-  border-radius: 10px;
-  background-color: white;
-  cursor: pointer;
-  text-decoration: none;
-  gap: clamp(8px, 2vw, 12px);
-  transition:
-    transform 0.2s ease,
-    border-color 0.2s ease,
-    background-color 0.2s ease;
+  gap: 8px;
+  text-align: center;
 }
 
-/* Активний стан (клик на кнопку) */
-.card:active {
-  background-color: var(--active-color);
+.placeholderCircle {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background-color: var(--light-grey, #f1f3f5);
 }
 
-@media (hover: hover) {
-  .card:hover {
-    transform: translateY(-4px);
-    border-color: var(--dark-accent-color);
-  }
-}
-
-.card h3 {
-  min-width: 0;
-  color: var(--dark-accent-color);
-  font-size: clamp(0.75rem, 0.462vw + 0.63rem, 1rem);
-  font-weight: 600;
-  line-height: 1.3;
-  margin: 0;
+.categoryPlaceholder span {
+  max-width: 100%;
+  color: var(--font-color);
+  font-size: 0.9rem;
+  line-height: 1.25;
   overflow-wrap: anywhere;
 }
 
-/* Контейнер фото: квадрат, зменшується на малих екранах */
-.photoWrap {
-  --photo-size: clamp(32px, 4vw, 48px);
-  width: var(--photo-size);
-  height: var(--photo-size);
-  flex-shrink: 0;
-}
-
-.cardPhoto {
-  display: block;
-  width: 100%;
-  height: 100%;
-  max-width: 100%;
-  max-height: 100%;
-  border-radius: 6px;
-  object-fit: cover;
-  object-position: center;
-}
-
 @media (max-width: 768px) {
-  .categoriesCards {
-    display: flex;
-    gap: 8px;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    overflow-y: hidden;
-    touch-action: pan-x pinch-zoom;
-    scrollbar-width: none;
-  }
-
-  .categoriesCards::-webkit-scrollbar {
-    display: none;
+  .categoryGrid {
+    grid-template-columns: repeat(4, auto);
+    gap: 24px 8px;
   }
 
   .headings {
@@ -137,9 +94,15 @@
     font-size: 0.9rem;
   }
 
-  .card {
-    flex: 0 0 45%;
-    padding: 14px 20px;
-    border-radius: 6px;
+  .placeholderCircle {
+    width: 100%;
+  }
+
+  .categoryPlaceholder {
+    width: clamp(56px, 12vw, 76px);
+  }
+
+  .categoryPlaceholder span {
+    font-size: 0.8rem;
   }
 }

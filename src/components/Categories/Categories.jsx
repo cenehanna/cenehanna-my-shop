@@ -1,15 +1,10 @@
 import { MoveRight } from "lucide-react";
 import Link from "next/link";
-import Image from "@/components/ui/ProductImage";
-import { getFirstImage } from "@/lib/images";
-
 import styles from "./Categories.module.css";
 
-export default function Categories({ categories = [] }) {
-  if (!categories || categories.length === 0) {
-    return null;
-  }
+const PLACEHOLDER_CATEGORIES = Array.from({ length: 16 }, (_, index) => index);
 
+export default function Categories() {
   return (
     <section className={`content ${styles.quickCategories}`}>
       <div className={styles.headings}>
@@ -20,24 +15,12 @@ export default function Categories({ categories = [] }) {
         </Link>
       </div>
 
-      <div className={styles.categoriesCards}>
-        {categories.map((category) => (
-          <Link
-            key={category.id}
-            href={`/catalog/${category.slug}`}
-            className={styles.card}
-          >
-            <h3>{category.name}</h3>
-            <div className={styles.photoWrap}>
-              <Image
-                src={getFirstImage(category.image)}
-                alt={category.name}
-                className={styles.cardPhoto}
-                width={300}
-                height={300}
-              />
-            </div>
-          </Link>
+      <div className={styles.categoryGrid}>
+        {PLACEHOLDER_CATEGORIES.map((placeholder) => (
+          <div key={placeholder} className={styles.categoryPlaceholder}>
+            <div className={styles.placeholderCircle} aria-hidden="true" />
+            <span>Назва товару</span>
+          </div>
         ))}
       </div>
     </section>
